@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>FC Football Mobile Pro</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{overflow:hidden;height:100vh;height:100dvh;font-family:'Segoe UI',Tahoma,sans-serif;user-select:none;touch-action:none;background:#050814;color:#fff}
+  #app{position:fixed;inset:0;overflow:hidden}
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}
+  .screen.active{display:flex}
+  .scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px}
+
+  /* منو */
+  #mainMenu{background:radial-gradient(ellipse at top,#1a3a6b 0%,#0a1225 60%,#050814 100%);align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center;position:relative}
+  #mainMenu::before{content:'';position:absolute;inset:-50%;background:repeating-linear-gradient(90deg,transparent,transparent 60px,rgba(74,222,128,.03) 60px,rgba(74,222,128,.03) 61px);animation:shift 20s linear infinite}
+  @keyframes shift{to{transform:translateX(60px)}}
+  #mainMenu .logo{font-size:44px;font-weight:900;letter-spacing:2px;background:linear-gradient(135deg,#4ade80,#22c55e,#facc15);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 40px rgba(74,222,128,.3);margin-bottom:3px;z-index:1}
+  #mainMenu .tagline{font-size:11px;color:#94a3b8;letter-spacing:4px;margin-bottom:20px;z-index:1}
+  .menu-btn{width:280px;max-width:90%;padding:14px 20px;background:linear-gradient(135deg,rgba(74,222,128,.15),rgba(74,222,128,.05));border:2px solid rgba(74,222,128,.4);border-radius:14px;color:#fff;font-size:15px;font-weight:700;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;transition:all .2s;z-index:1;position:relative;overflow:hidden}
+  .menu-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(74,222,128,.2),transparent);transform:translateX(-100%);transition:transform .5s}
+  .menu-btn:active{transform:scale(.97);background:linear-gradient(135deg,rgba(74,222,128,.3),rgba(74,222,128,.1))}
+  .menu-btn:active::before{transform:translateX(100%)}
+  .menu-btn .icon{font-size:20px}
+  .menu-btn:disabled{opacity:.4;cursor:not-allowed}
+
+  /* هدر */
+  .topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(0,0,0,.5);border-bottom:2px solid rgba(74,222,128,.2);backdrop-filter:blur(10px);flex-shrink:0}
+  .back-btn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.2);color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+  .back-btn:active{transform:scale(.9)}
+  .topbar-title{font-size:15px;font-weight:700;flex:1}
+  .topbar-info{font-size:11px;color:#94a3b8}
+
+  /* انتخاب تیم */
+  #teamSelect{background:linear-gradient(180deg,#0a1225,#050814)}
+  .league-tabs{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;background:rgba(0,0,0,.3);flex-shrink:0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .league-tabs::-webkit-scrollbar{display:none}
+  .league-tab{padding:7px 14px;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.1);border-radius:20px;color:#94a3b8;font-size:11px;font-weight:700;font-family:inherit;white-space:nowrap;cursor:pointer;flex-shrink:0;transition:all .2s}
+  .league-tab.active{background:linear-gradient(135deg,#4ade80,#22c55e);color:#0f172a;border-color:#4ade80}
+
+  .teams-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .team-card{background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:2px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+  .team-card.selected{border-color:#4ade80;background:linear-gradient(135deg,rgba(74,222,128,.2),rgba(74,222,128,.05));box-shadow:0 0 20px rgba(74,222,128,.3)}
+  .team-card:active{transform:scale(.96)}
+  .team-card.disabled{opacity:.4;pointer-events:none}
+  .team-badge{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.4);border:3px solid rgba(255,255,255,.3);text-shadow:0 2px 4px rgba(0,0,0,.5)}
+  .team-name{font-size:11px;font-weight:700;text-align:center;line-height:1.3;color:#e2e8f0}
+  .team-city{font-size:10px;color:#64748b}
+
+  .continue-bar{padding:12px 14px;background:rgba(0,0,0,.7);border-top:2px solid rgba(74,222,128,.2);flex-shrink:0;display:flex;gap:10px;align-items:center}
+  .continue-info{flex:1;font-size:11px;color:#94a3b8}
+  .continue-info b{color:#4ade80;font-size:13px;display:block}
+  .continue-btn{padding:12px 24px;background:linear-gradient(135deg,#4ade80,#22c55e);border:none;border-radius:12px;color:#0f172a;font-weight:900;font-family:inherit;font-size:14px;cursor:pointer;box-shadow:0 6px 20px rgba(74,222,128,.4)}
+  .continue-btn:disabled{opacity:.4;box-shadow:none}
+  .continue-btn:active:not(:disabled){transform:scale(.96)}
+
+  /* VS */
+  #vsScreen{background:radial-gradient(ellipse at center,#1a3a6b 0%,#0a1225 70%);align-items:center;justify-content:center;gap:20px;padding:20px;overflow-y:auto}
+  .vs-container{display:flex;align-items:center;gap:15px;width:100%;max-width:500px;justify-content:center}
+  .vs-team{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1}
+  .vs-team .team-badge{width:70px;height:70px;font-size:22px}
+  .vs-team .team-name{font-size:12px}
+  .vs-label{font-size:30px;font-weight:900;color:#facc15;text-shadow:0 0 20px #facc15}
+  .vs-info{font-size:12px;color:#94a3b8;text-align:center}
+  .vs-start{padding:16px 45px;background:linear-gradient(135deg,#4ade80,#22c55e);border:none;border-radius:14px;color:#0f172a;font-weight:900;font-family:inherit;font-size:16px;cursor:pointer;box-shadow:0 8px 30px rgba(74,222,128,.5);margin-top:15px}
+  .vs-start:active{transform:scale(.96)}
+
+  /* گیم‌پلی */
+  #gameplay{position:relative;overflow:hidden}
+  #gameCanvas{position:absolute;inset:0;width:100%;height:100%}
+  #gameHud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:center;gap:8px;padding:10px;pointer-events:none;z-index:10}
+  .hud-team{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.6);padding:5px 10px;border-radius:20px;border:2px solid rgba(255,255,255,.15)}
+  .hud-team .team-badge{width:24px;height:24px;font-size:9px;border-width:2px}
+  .hud-team .name{font-size:10px;font-weight:700;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hud-score{font-size:18px;font-weight:900;color:#facc15;background:rgba(0,0,0,.6);padding:5px 14px;border-radius:20px;border:2px solid rgba(250,204,21,.4);min-width:70px;text-align:center}
+  #gameTimer{position:absolute;top:52px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;color:#4ade80;background:rgba(0,0,0,.6);padding:3px 12px;border-radius:12px;z-index:10;pointer-events:none}
+  #possessionBar{position:absolute;top:52px;left:50%;transform:translateX(-50%);width:140px;height:4px;background:rgba(0,0,0,.5);border-radius:2px;overflow:hidden;z-index:10;display:none}
+  #possessionBar.show{display:block}
+  #possessionFill{height:100%;width:50%;background:linear-gradient(90deg,#4ade80,#facc15);transition:width .3s}
+
+  #joyZone{position:absolute;bottom:0;left:0;width:50%;height:45%;z-index:5}
+  #joyBase{position:absolute;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.08);border:3px solid rgba(74,222,128,.4);display:none;pointer-events:none;transform:translate(-50%,-50%)}
+  #joyKnob{position:absolute;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(74,222,128,.8),rgba(34,197,94,.6));border:3px solid #4ade80;display:none;pointer-events:none;transform:translate(-50%,-50%);box-shadow:0 0 20px rgba(74,222,128,.6)}
+
+  .action-btn{position:absolute;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:10px;font-family:inherit;cursor:pointer;border:3px solid rgba(255,255,255,.5);box-shadow:0 6px 20px rgba(0,0,0,.5);z-index:6;transition:transform .1s}
+  .action-btn:active{transform:scale(.9)}
+  .action-btn .icon{font-size:18px;margin-bottom:1px}
+  #shootBtn{width:70px;height:70px;bottom:25px;right:18px;background:radial-gradient(circle at 30% 30%,#ef4444,#b91c1c)}
+  #passBtn{width:55px;height:55px;bottom:105px;right:22px;background:radial-gradient(circle at 30% 30%,#3b82f6,#1d4ed8)}
+  #sprintBtn{width:52px;height:52px;bottom:28px;right:100px;background:radial-gradient(circle at 30% 30%,#facc15,#ca8a04);color:#0f172a;border-color:#facc15}
+  #dribbleBtn{width:52px;height:52px;bottom:95px;right:95px;background:radial-gradient(circle at 30% 30%,#a855f7,#7e22ce)}
+
+  #gameMsg{position:absolute;top:35%;left:50%;transform:translate(-50%,-50%) scale(.3);font-size:40px;font-weight:900;color:#facc15;text-align:center;text-shadow:0 0 30px currentColor,0 0 60px currentColor;opacity:0;pointer-events:none;z-index:20;white-space:nowrap;transition:all .5s cubic-bezier(.34,1.56,.64,1)}
+  #gameMsg.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  #celebTag{position:absolute;top:22%;left:50%;transform:translateX(-50%);font-size:14px;font-weight:700;color:#facc15;text-shadow:0 0 15px #facc15;background:rgba(0,0,0,.7);padding:5px 14px;border-radius:20px;opacity:0;transition:opacity .3s;z-index:19;white-space:nowrap}
+  #celebTag.show{opacity:1}
+
+  /* نتیجه */
+  #resultScreen{background:radial-gradient(ellipse at center,#1a3a6b 0%,#0a1225 70%);align-items:center;justify-content:center;gap:16px;padding:25px;text-align:center;overflow-y:auto}
+  .result-title{font-size:28px;font-weight:900;margin-bottom:3px}
+  .result-sub{font-size:12px;color:#94a3b8;margin-bottom:15px}
+  .result-score{font-size:44px;font-weight:900;color:#facc15;text-shadow:0 0 30px #facc15;margin-bottom:15px}
+  .result-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:340px;margin-bottom:15px}
+  .stat-row{background:rgba(0,0,0,.4);padding:8px 12px;border-radius:10px;display:flex;justify-content:space-between;font-size:11px;border:1px solid rgba(255,255,255,.1)}
+  .stat-row span:first-child{color:#94a3b8}
+  .stat-row span:last-child{font-weight:700;color:#4ade80}
+  .result-btns{display:flex;flex-direction:column;gap:8px;width:100%;max-width:300px}
+
+  /* تورنمنت */
+  #tournamentScreen{background:linear-gradient(180deg,#0a1225,#050814)}
+  .tournament-info{text-align:center;padding:15px;background:rgba(74,222,128,.1);border-radius:14px;margin-bottom:15px;border:2px solid rgba(74,222,128,.3)}
+  .tournament-info h3{color:#facc15;font-size:16px;margin-bottom:5px}
+  .tournament-info p{font-size:11px;color:#94a3b8}
+  .tournament-round{background:rgba(0,0,0,.4);border-radius:12px;padding:12px;margin-bottom:10px;border:1px solid rgba(255,255,255,.1)}
+  .tournament-round.active{border-color:#4ade80;background:rgba(74,222,128,.1)}
+  .tournament-round.completed{opacity:.6}
+  .tournament-round h4{font-size:13px;color:#4ade80;margin-bottom:8px}
+  .tournament-match{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:11px}
+  .tournament-match:last-child{border:none}
+  .tournament-match .winner{color:#4ade80;font-weight:700}
+
+  /* تیم من (ترکیب) */
+  #myTeam{background:linear-gradient(180deg,#0a1225,#050814)}
+  .formation-display{background:linear-gradient(135deg,#1a3a6b,#0a1225);border-radius:14px;padding:15px;margin-bottom:15px;border:2px solid rgba(74,222,128,.3);position:relative;aspect-ratio:2/3}
+  .formation-label{position:absolute;top:8px;right:10px;font-size:11px;color:#4ade80;font-weight:700}
+  .position-dot{position:absolute;width:26px;height:26px;border-radius:50%;background:rgba(74,222,128,.3);border:2px solid #4ade80;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;transform:translate(-50%,-50%)}
+  .players-list{display:flex;flex-direction:column;gap:6px}
+  .player-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 10px;display:flex;align-items:center;gap:8px;font-size:11px}
+  .player-num{width:24px;height:24px;border-radius:50%;background:rgba(74,222,128,.2);color:#4ade80;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+  .player-name{flex:1;color:#e2e8f0}
+  .player-pos{font-size:9px;color:#64748b;background:rgba(0,0,0,.4);padding:2px 8px;border-radius:8px}
+
+  /* تنظیمات */
+  #settings{background:linear-gradient(180deg,#0a1225,#050814)}
+  .setting-item{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px;margin-bottom:10px}
+  .setting-item label{display:block;font-size:13px;color:#e2e8f0;margin-bottom:10px;font-weight:700}
+  .setting-item .options{display:flex;gap:6px;flex-wrap:wrap}
+  .opt-btn{flex:1;min-width:60px;padding:8px 10px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.15);border-radius:8px;color:#94a3b8;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;transition:all .2s}
+  .opt-btn.active{background:linear-gradient(135deg,#4ade80,#22c55e);color:#0f172a;border-color:#4ade80}
+
+  /* مدال */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:500;padding:20px;backdrop-filter:blur(5px)}
+  .modal.show{display:flex}
+  .modal-content{background:linear-gradient(135deg,#1e293b,#0f172a);border:2px solid rgba(74,222,128,.3);border-radius:16px;padding:20px;max-width:400px;width:100%;text-align:center;max-height:90vh;overflow-y:auto}
+  .modal-content h2{color:#facc15;font-size:20px;margin-bottom:12px}
+  .modal-content p{font-size:13px;color:#cbd5e1;line-height:1.8;margin-bottom:15px}
+  .modal-content button{padding:10px 24px;background:linear-gradient(135deg,#4ade80,#22c55e);border:none;border-radius:10px;color:#0f172a;font-weight:700;font-family:inherit;cursor:pointer;font-size:14px}
+
+  #loading{position:fixed;inset:0;background:#050814;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:1000;font-size:14px}
+  .spinner{width:44px;height:44px;border:4px solid rgba(74,222,128,.2);border-top-color:#4ade80;border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  @media (max-height:650px){
+    .teams-grid{gap:8px}
+    .team-card{padding:10px 6px}
+    .team-badge{width:44px;height:44px;font-size:14px}
+    .team-name{font-size:10px}
+  }
+</style>
+</head>
+<body>
+
+<div id="loading"><div class="spinner"></div><p>FC Mobile Pro...</p></div>
+
+<div id="app">
+  <!-- منو -->
+  <div class="screen active" id="mainMenu">
+    <div class="logo">FC MOBILE</div>
+    <div class="tagline">PRO EDITION</div>
+    <button class="menu-btn" id="btnQuickMatch"><span class="icon">⚽</span> بازی سریع</button>
+    <button class="menu-btn" id="btnTournament"><span class="icon">🏆</span> تورنمنت</button>
+    <button class="menu-btn" id="btnMyTeam"><span class="icon">👥</span> تیم من</button>
+    <button class="menu-btn" id="btnSettings"><span class="icon">⚙️</span> تنظیمات</button>
+    <div style="position:absolute;bottom:10px;font-size:10px;color:#475569">v2.0 • ۱۰۶ تیم • ۸ شادی گل</div>
+  </div>
+
+  <!-- انتخاب تیم -->
+  <div class="screen" id="teamSelect">
+    <div class="topbar">
+      <div class="back-btn" id="backFromSelect">←</div>
+      <div class="topbar-title">انتخاب تیم</div>
+      <div class="topbar-info" id="teamCount">0</div>
+    </div>
+    <div class="league-tabs" id="leagueTabs"></div>
+    <div class="scroll"><div class="teams-grid" id="teamsGrid"></div></div>
+    <div class="continue-bar">
+      <div class="continue-info">
+        <b id="selectedTeamName">تیمی انتخاب کن</b>
+        <span id="selectedTeamLeague">برای ادامه کلیک کن</span>
+      </div>
+      <button class="continue-btn" id="btnContinue" disabled>ادامه ←</button>
+    </div>
+  </div>
+
+  <!-- VS -->
+  <div class="screen" id="vsScreen">
+    <div class="vs-container">
+      <div class="vs-team" id="vsTeamA"></div>
+      <div class="vs-label">VS</div>
+      <div class="vs-team" id="vsTeamB"></div>
+    </div>
+    <div class="vs-info" id="vsInfo">۹۰ دقیقه • بازی دوستانه</div>
+    <button class="vs-start" id="btnStartMatch">شروع بازی</button>
+  </div>
+
+  <!-- گیم‌پلی -->
+  <div class="screen" id="gameplay">
+    <canvas id="gameCanvas"></canvas>
+    <div id="gameHud">
+      <div class="hud-team" id="hudTeamA"></div>
+      <div class="hud-score" id="hudScore">0 - 0</div>
+      <div class="hud-team" id="hudTeamB"></div>
+    </div>
+    <div id="gameTimer">⏱ ۹۰'</div>
+    <div id="gameMsg"></div>
+    <div id="celebTag"></div>
+    <div id="joyZone"></div>
+    <div id="joyBase"></div>
+    <div id="joyKnob"></div>
+    <div class="action-btn" id="shootBtn"><span class="icon">⚽</span>شوت</div>
+    <div class="action-btn" id="passBtn"><span class="icon">→</span>پاس</div>
+    <div class="action-btn" id="sprintBtn"><span class="icon">💨</span>دویدن</div>
+    <div class="action-btn" id="dribbleBtn"><span class="icon">🎯</span>دریبل</div>
+  </div>
+
+  <!-- نتیجه -->
+  <div class="screen" id="resultScreen">
+    <div class="result-title" id="resultTitle">برد!</div>
+    <div class="result-sub" id="resultSub"></div>
+    <div class="result-score" id="resultScore">0 - 0</div>
+    <div class="result-stats" id="resultStats"></div>
+    <div class="result-btns">
+      <button class="menu-btn" id="btnRematch"><span class="icon">🔄</span> بازی مجدد</button>
+      <button class="menu-btn" id="btnNewTeam"><span class="icon">👥</span> تیم جدید</button>
+      <button class="menu-btn" id="btnBackHome"><span class="icon">🏠</span> منوی اصلی</button>
+    </div>
+  </div>
+
+  <!-- تورنمنت -->
+  <div class="screen" id="tournamentScreen">
+    <div class="topbar">
+      <div class="back-btn" id="backFromTournament">←</div>
+      <div class="topbar-title">🏆 تورنمنت</div>
+      <div class="topbar-info" id="tournStage">مرحله ۱</div>
+    </div>
+    <div class="scroll">
+      <div class="tournament-info">
+        <h3 id="tournTitle">جام جهانی مینی</h3>
+        <p id="tournDesc">۴ تیم • تک‌حذفی • برنده جام می‌شود</p>
+      </div>
+      <div id="tournBracket"></div>
+      <button class="continue-btn" id="btnTournStart" style="width:100%;margin-top:15px" disabled>شروع تورنمنت</button>
+    </div>
+  </div>
+
+  <!-- تیم من -->
+  <div class="screen" id="myTeam">
+    <div class="topbar">
+      <div class="back-btn" id="backFromMyTeam">←</div>
+      <div class="topbar-title">👥 تیم من</div>
+      <div class="topbar-info" id="myTeamName">انتخاب نشده</div>
+    </div>
+    <div class="scroll">
+      <div class="formation-display" id="formationDisplay">
+        <div class="formation-label">4-3-3</div>
+      </div>
+      <div style="font-size:12px;color:#94a3b8;margin-bottom:8px;font-weight:700">بازیکنان اصلی</div>
+      <div class="players-list" id="playersList"></div>
+    </div>
+  </div>
+
+  <!-- تنظیمات -->
+  <div class="screen" id="settings">
+    <div class="topbar">
+      <div class="back-btn" id="backFromSettings">←</div>
+      <div class="topbar-title">⚙️ تنظیمات</div>
+    </div>
+    <div class="scroll">
+      <div class="setting-item">
+        <label>⏱ مدت بازی</label>
+        <div class="options" id="optTime">
+          <button class="opt-btn" data-val="60">۱ دقیقه</button>
+          <button class="opt-btn active" data-val="90">۱.۵ دقیقه</button>
+          <button class="opt-btn" data-val="120">۲ دقیقه</button>
+        </div>
+      </div>
+      <div class="setting-item">
+        <label>🎯 سطح سختی</label>
+        <div class="options" id="optDiff">
+          <button class="opt-btn" data-val="easy">آسان</button>
+          <button class="opt-btn active" data-val="normal">متوسط</button>
+          <button class="opt-btn" data-val="hard">سخت</button>
+        </div>
+      </div>
+      <div class="setting-item">
+        <label>🔊 صدا</label>
+        <div class="options" id="optSound">
+          <button class="opt-btn active" data-val="on">روشن</button>
+          <button class="opt-btn" data-val="off">خاموش</button>
+        </div>
+      </div>
+      <div class="setting-item">
+        <label>🎉 شادی گل</label>
+        <div class="options" id="optCeleb">
+          <button class="opt-btn active" data-val="on">روشن</button>
+          <button class="opt-btn" data-val="off">خاموش</button>
+        </div>
+      </div>
+      <button class="menu-btn" style="width:100%;margin-top:15px;border-color:#ef4444;color:#ef4444" id="btnReset">🗑 پاک کردن ذخیره</button>
+    </div>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <h2 id="modalTitle">عنوان</h2>
+      <p id="modalText">متن</p>
+      <button id="modalClose">باشه</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ ذخیره‌سازی ============
+const store = {
+  get(k, d){ try{ return JSON.parse(localStorage.getItem('fc_'+k)) ?? d; }catch{ return d; } },
+  set(k, v){ try{ localStorage.setItem('fc_'+k, JSON.stringify(v)); }catch{} },
+  clear(){ Object.keys(localStorage).forEach(k => { if(k.startsWith('fc_')) localStorage.removeItem(k); }); }
+};
+
+const settings = {
+  time: store.get('time', 90),
+  difficulty: store.get('difficulty', 'normal'),
+  sound: store.get('sound', 'on'),
+  celebration: store.get('celebration', 'on')
+};
+
+const lastTeam = store.get('lastTeam', null);
+
+// ============ داده‌ها ============
+const LEAGUES = {
+  epl: {name:'لیگ برتر انگلیس', flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿'},
+  laliga: {name:'لالیگا', flag:'🇪🇸'},
+  seriea: {name:'سری آ', flag:'🇮🇹'},
+  bundesliga: {name:'بوندسلیگا', flag:'🇩🇪'},
+  ligue1: {name:'لیگ ۱', flag:'🇫🇷'},
+  other: {name:'سایر لیگ‌ها', flag:'🌍'}
+};
+
+const TEAMS = [
+  {id:'ars', name:'Arsenal', city:'لندن', league:'epl', color:'#ef0107', abbr:'ARS'},
+  {id:'avl', name:'Aston Villa', city:'بیرمنگام', league:'epl', color:'#95bfe5', abbr:'AVL'},
+  {id:'bou', name:'Bournemouth', city:'بورنموث', league:'epl', color:'#da291c', abbr:'BOU'},
+  {id:'bre', name:'Brentford', city:'لندن', league:'epl', color:'#e30613', abbr:'BRE'},
+  {id:'bha', name:'Brighton', city:'برایتون', league:'epl', color:'#0057b8', abbr:'BHA'},
+  {id:'che', name:'Chelsea', city:'لندن', league:'epl', color:'#034694', abbr:'CHE'},
+  {id:'cry', name:'Crystal Palace', city:'لندن', league:'epl', color:'#1b458f', abbr:'CRY'},
+  {id:'eve', name:'Everton', city:'لیورپول', league:'epl', color:'#003399', abbr:'EVE'},
+  {id:'ful', name:'Fulham', city:'لندن', league:'epl', color:'#cc0000', abbr:'FUL'},
+  {id:'ips', name:'Ipswich', city:'ایپسویچ', league:'epl', color:'#3a64a3', abbr:'IPS'},
+  {id:'lei', name:'Leicester', city:'لستر', league:'epl', color:'#003090', abbr:'LEI'},
+  {id:'liv', name:'Liverpool', city:'لیورپول', league:'epl', color:'#c8102e', abbr:'LIV'},
+  {id:'mci', name:'Man City', city:'منچستر', league:'epl', color:'#6cabdd', abbr:'MCI'},
+  {id:'mun', name:'Man United', city:'منچستر', league:'epl', color:'#da291c', abbr:'MUN'},
+  {id:'new', name:'Newcastle', city:'نیوکاسل', league:'epl', color:'#241f20', abbr:'NEW'},
+  {id:'nfo', name:'Nott. Forest', city:'ناتینگهام', league:'epl', color:'#dd0000', abbr:'NFO'},
+  {id:'sou', name:'Southampton', city:'ساوتهمپتون', league:'epl', color:'#d71920', abbr:'SOU'},
+  {id:'tot', name:'Tottenham', city:'لندن', league:'epl', color:'#132257', abbr:'TOT'},
+  {id:'whu', name:'West Ham', city:'لندن', league:'epl', color:'#7a263a', abbr:'WHU'},
+  {id:'wol', name:'Wolves', city:'ولورهمپتون', league:'epl', color:'#fdb913', abbr:'WOL'},
+  {id:'ala', name:'Alaves', city:'بیتوریا', league:'laliga', color:'#0761af', abbr:'ALA'},
+  {id:'ath', name:'Athletic Bilbao', city:'بیلبائو', league:'laliga', color:'#ee2523', abbr:'ATH'},
+  {id:'atm', name:'Atletico Madrid', city:'مادرید', league:'laliga', color:'#cb3524', abbr:'ATM'},
+  {id:'bar', name:'Barcelona', city:'بارسلونا', league:'laliga', color:'#a50044', abbr:'BAR'},
+  {id:'cel', name:'Celta Vigo', city:'ویگو', league:'laliga', color:'#8ac3ee', abbr:'CEL'},
+  {id:'esp', name:'Espanyol', city:'بارسلونا', league:'laliga', color:'#007fc8', abbr:'ESP'},
+  {id:'get', name:'Getafe', city:'ختافه', league:'laliga', color:'#005999', abbr:'GET'},
+  {id:'gir', name:'Girona', city:'جیرونا', league:'laliga', color:'#cd2534', abbr:'GIR'},
+  {id:'lpa', name:'Las Palmas', city:'لاس پالماس', league:'laliga', color:'#ffcd00', abbr:'LPA'},
+  {id:'leg', name:'Leganes', city:'لگانیس', league:'laliga', color:'#005ca9', abbr:'LEG'},
+  {id:'mll', name:'Mallorca', city:'پالما', league:'laliga', color:'#e20613', abbr:'MLL'},
+  {id:'osa', name:'Osasuna', city:'پامپلونا', league:'laliga', color:'#0a346f', abbr:'OSA'},
+  {id:'ray', name:'Rayo Vallecano', city:'مادرید', league:'laliga', color:'#e53027', abbr:'RAY'},
+  {id:'bet', name:'Real Betis', city:'سویا', league:'laliga', color:'#00954c', abbr:'BET'},
+  {id:'rma', name:'Real Madrid', city:'مادرید', league:'laliga', color:'#ffffff', abbr:'RMA'},
+  {id:'rso', name:'Real Sociedad', city:'سان‌سباستین', league:'laliga', color:'#0067b1', abbr:'RSO'},
+  {id:'sev', name:'Sevilla', city:'سویا', league:'laliga', color:'#d8091f', abbr:'SEV'},
+  {id:'val', name:'Valencia', city:'والنسیا', league:'laliga', color:'#f1bb0f', abbr:'VAL'},
+  {id:'vll', name:'Valladolid', city:'وایادولید', league:'laliga', color:'#921c8c', abbr:'VLL'},
+  {id:'vil', name:'Villarreal', city:'ویارئال', league:'laliga', color:'#f7e600', abbr:'VIL'},
+  {id:'ata', name:'Atalanta', city:'برگامو', league:'seriea', color:'#1e71b8', abbr:'ATA'},
+  {id:'bol', name:'Bologna', city:'بولونیا', league:'seriea', color:'#a21c26', abbr:'BOL'},
+  {id:'cag', name:'Cagliari', city:'کالیاری', league:'seriea', color:'#003c78', abbr:'CAG'},
+  {id:'com', name:'Como', city:'کومو', league:'seriea', color:'#0059a5', abbr:'COM'},
+  {id:'emp', name:'Empoli', city:'امپولی', league:'seriea', color:'#00579c', abbr:'EMP'},
+  {id:'fio', name:'Fiorentina', city:'فلورانس', league:'seriea', color:'#592c82', abbr:'FIO'},
+  {id:'gen', name:'Genoa', city:'جنوا', league:'seriea', color:'#a02838', abbr:'GEN'},
+  {id:'ver', name:'Hellas Verona', city:'ورونا', league:'seriea', color:'#ffcc00', abbr:'VER'},
+  {id:'int', name:'Inter', city:'میلان', league:'seriea', color:'#0068a8', abbr:'INT'},
+  {id:'juv', name:'Juventus', city:'تورین', league:'seriea', color:'#000000', abbr:'JUV'},
+  {id:'laz', name:'Lazio', city:'رم', league:'seriea', color:'#87d8f7', abbr:'LAZ'},
+  {id:'lec', name:'Lecce', city:'لچه', league:'seriea', color:'#ffd700', abbr:'LEC'},
+  {id:'mil', name:'Milan', city:'میلان', league:'seriea', color:'#fb090b', abbr:'MIL'},
+  {id:'mon', name:'Monza', city:'مونتزا', league:'seriea', color:'#e00b1c', abbr:'MON'},
+  {id:'nap', name:'Napoli', city:'ناپل', league:'seriea', color:'#12a0d7', abbr:'NAP'},
+  {id:'par', name:'Parma', city:'پارما', league:'seriea', color:'#ffcc00', abbr:'PAR'},
+  {id:'rom', name:'Roma', city:'رم', league:'seriea', color:'#8e1f2f', abbr:'ROM'},
+  {id:'tor', name:'Torino', city:'تورین', league:'seriea', color:'#8b1a1a', abbr:'TOR'},
+  {id:'udi', name:'Udinese', city:'اودینه', league:'seriea', color:'#000000', abbr:'UDI'},
+  {id:'ven', name:'Venezia', city:'ونیز', league:'seriea', color:'#000000', abbr:'VEN'},
+  {id:'aug', name:'Augsburg', city:'آگسبورگ', league:'bundesliga', color:'#ba3733', abbr:'AUG'},
+  {id:'b04', name:'Bayer Leverkusen', city:'لورکوزن', league:'bundesliga', color:'#e32221', abbr:'B04'},
+  {id:'bay', name:'Bayern Munich', city:'مونیخ', league:'bundesliga', color:'#dc052d', abbr:'BAY'},
+  {id:'boc', name:'Bochum', city:'بوخوم', league:'bundesliga', color:'#005ca9', abbr:'BOC'},
+  {id:'bvb', name:'Borussia Dortmund', city:'دورتموند', league:'bundesliga', color:'#fde100', abbr:'BVB'},
+  {id:'bmg', name:'M\'gladbach', city:'گلادباخ', league:'bundesliga', color:'#000000', abbr:'BMG'},
+  {id:'sge', name:'Eintracht Frankfurt', city:'فرانکفورت', league:'bundesliga', color:'#e1000f', abbr:'SGE'},
+  {id:'scf', name:'Freiburg', city:'فرایبورگ', league:'bundesliga', color:'#000000', abbr:'SCF'},
+  {id:'fch', name:'Heidenheim', city:'هایدنهایم', league:'bundesliga', color:'#e30613', abbr:'FCH'},
+  {id:'tsg', name:'Hoffenheim', city:'هوفنهایم', league:'bundesliga', color:'#1c63b7', abbr:'TSG'},
+  {id:'ksv', name:'Holstein Kiel', city:'کیل', league:'bundesliga', color:'#0d3b79', abbr:'KSV'},
+  {id:'m05', name:'Mainz', city:'ماینتس', league:'bundesliga', color:'#c3141e', abbr:'M05'},
+  {id:'rbl', name:'RB Leipzig', city:'لایپزیگ', league:'bundesliga', color:'#dd0741', abbr:'RBL'},
+  {id:'stp', name:'St. Pauli', city:'هامبورگ', league:'bundesliga', color:'#661a15', abbr:'STP'},
+  {id:'vfb', name:'Stuttgart', city:'اشتوتگارت', league:'bundesliga', color:'#e32219', abbr:'VFB'},
+  {id:'fcu', name:'Union Berlin', city:'برلین', league:'bundesliga', color:'#eb1923', abbr:'FCU'},
+  {id:'svw', name:'Werder Bremen', city:'بریمن', league:'bundesliga', color:'#1d9053', abbr:'SVW'},
+  {id:'wob', name:'Wolfsburg', city:'وولفسبورگ', league:'bundesliga', color:'#65b32e', abbr:'WOB'},
+  {id:'ang', name:'Angers', city:'آنژه', league:'ligue1', color:'#000000', abbr:'ANG'},
+  {id:'aux', name:'Auxerre', city:'اوکسر', league:'ligue1', color:'#005baa', abbr:'AUX'},
+  {id:'bre2', name:'Brest', city:'برست', league:'ligue1', color:'#e30613', abbr:'BRE'},
+  {id:'hac', name:'Le Havre', city:'لو هاور', league:'ligue1', color:'#005baa', abbr:'HAC'},
+  {id:'rcl', name:'Lens', city:'لانس', league:'ligue1', color:'#ffd700', abbr:'RCL'},
+  {id:'lil', name:'Lille', city:'لیل', league:'ligue1', color:'#e01e13', abbr:'LIL'},
+  {id:'lyo', name:'Lyon', city:'لیون', league:'ligue1', color:'#1e4a99', abbr:'LYO'},
+  {id:'mar', name:'Marseille', city:'مارسی', league:'ligue1', color:'#2faee0', abbr:'MAR'},
+  {id:'asm', name:'Monaco', city:'موناکو', league:'ligue1', color:'#e51b22', abbr:'ASM'},
+  {id:'mhsc', name:'Montpellier', city:'مونپلیه', league:'ligue1', color:'#0e2f6b', abbr:'MHS'},
+  {id:'fcn', name:'Nantes', city:'نانت', league:'ligue1', color:'#ffd700', abbr:'FCN'},
+  {id:'ogc', name:'Nice', city:'نیس', league:'ligue1', color:'#c8102e', abbr:'OGC'},
+  {id:'psg', name:'Paris SG', city:'پاریس', league:'ligue1', color:'#004170', abbr:'PSG'},
+  {id:'sdr', name:'Reims', city:'رنس', league:'ligue1', color:'#e30613', abbr:'SDR'},
+  {id:'ren', name:'Rennes', city:'رن', league:'ligue1', color:'#e13327', abbr:'REN'},
+  {id:'asse', name:'Saint-Etienne', city:'سن‌اتین', league:'ligue1', color:'#00a13a', abbr:'ASS'},
+  {id:'rcsa', name:'Strasbourg', city:'استراسبورگ', league:'ligue1', color:'#009fe3', abbr:'RCS'},
+  {id:'tfc', name:'Toulouse', city:'تولوز', league:'ligue1', color:'#702082', abbr:'TFC'},
+  {id:'aja', name:'Ajax', city:'آمستردام', league:'other', color:'#d2122e', abbr:'AJA'},
+  {id:'ben', name:'Benfica', city:'لیسبون', league:'other', color:'#e30613', abbr:'BEN'},
+  {id:'por', name:'Porto', city:'پورتو', league:'other', color:'#004a99', abbr:'POR'},
+  {id:'scp', name:'Sporting CP', city:'لیسبون', league:'other', color:'#00a850', abbr:'SCP'},
+  {id:'cel2', name:'Celtic', city:'گلاسکو', league:'other', color:'#009a49', abbr:'CEL'},
+  {id:'ran', name:'Rangers', city:'گلاسکو', league:'other', color:'#0033a0', abbr:'RAN'},
+  {id:'gal', name:'Galatasaray', city:'استانبول', league:'other', color:'#a90432', abbr:'GAL'},
+  {id:'fen', name:'Fenerbahce', city:'استانبول', league:'other', color:'#ffed00', abbr:'FEN'},
+  {id:'psv', name:'PSV', city:'آیندهوون', league:'other', color:'#ed1c24', abbr:'PSV'},
+  {id:'fey', name:'Feyenoord', city:'روتردام', league:'other', color:'#c8102e', abbr:'FEY'},
+];
+
+// ============ صدا (Web Audio API) ============
+let audioCtx = null;
+function initAudio(){
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch{}
+  }
+}
+function playBeep(freq, dur, type='sine', vol=0.1){
+  if(settings.sound === 'off' || !audioCtx) return;
+  try{
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  }catch{}
+}
+function sfxKick(){ playBeep(180, 0.08, 'square', 0.15); }
+function sfxGoal(){ 
+  playBeep(523, 0.15, 'sine', 0.2);
+  setTimeout(()=>playBeep(659, 0.15, 'sine', 0.2), 100);
+  setTimeout(()=>playBeep(784, 0.3, 'sine', 0.2), 200);
+}
+function sfxWhistle(){
+  playBeep(1200, 0.15, 'sine', 0.15);
+  setTimeout(()=>playBeep(1400, 0.15, 'sine', 0.15), 150);
+}
+function sfxClick(){ playBeep(800, 0.05, 'sine', 0.08); }
+
+// ============ ابزار ============
+function $(id){ return document.getElementById(id); }
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+}
+function getContrast(hex){
+  if(!hex) return '#fff';
+  const light = ['#ffffff','#ffd700','#ffed00','#f7e600','#fdb913','#ffcd00','#facc15','#fde100','#95bfe5','#87d8f7','#8ac3ee','#6cabdd','#65b32e'];
+  return light.includes(hex.toLowerCase()) ? '#000' : '#fff';
+}
+function toFa(n){ return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+function rand(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+function showModal(title, text){
+  $('modalTitle').textContent = title;
+  $('modalText').textContent = text;
+  $('modal').classList.add('show');
+}
+$('modalClose').addEventListener('click', () => {
+  $('modal').classList.remove('show');
+});
+
+// ============ وضعیت ============
+let currentLeague = 'epl';
+let selectedTeamId = null;
+let playerTeam = null;
+let cpuTeam = null;
+let tournament = null;
+let gameStats = { possession: 50, shotsA: 0, shotsB: 0 };
+
+// ============ منو ============
+$('btnQuickMatch').addEventListener('click', () => {
+  sfxClick();
+  initAudio();
+  renderLeagueTabs();
+  renderTeams();
+  showScreen('teamSelect');
+});
+
+$('btnTournament').addEventListener('click', () => {
+  sfxClick();
+  initAudio();
+  if(!playerTeam){
+    // اول تیم انتخاب کن
+    renderLeagueTabs();
+    renderTeams();
+    showScreen('teamSelect');
+    setTimeout(() => showModal('🏆 تورنمنت', 'اول تیمت رو انتخاب کن، بعد تورنمنت شروع می‌شه'), 500);
+    return;
+  }
+  startTournamentSetup();
+});
+
+$('btnMyTeam').addEventListener('click', () => {
+  sfxClick();
+  if(!playerTeam){
+    showModal('👥 تیم من', 'هنوز تیمی انتخاب نکردی! اول از بازی سریع یه تیم انتخاب کن.');
+    return;
+  }
+  renderMyTeam();
+  showScreen('myTeam');
+});
+
+$('btnSettings').addEventListener('click', () => {
+  sfxClick();
+  renderSettings();
+  showScreen('settings');
+});
+
+// ============ انتخاب تیم ============
+$('backFromSelect').addEventListener('click', () => showScreen('mainMenu'));
+
+function renderLeagueTabs(){
+  const tabs = $('leagueTabs');
+  tabs.innerHTML = '';
+  Object.entries(LEAGUES).forEach(([key, l]) => {
+    const btn = document.createElement('button');
+    btn.className = 'league-tab' + (key === currentLeague ? ' active' : '');
+    btn.textContent = l.flag + ' ' + l.name;
+    btn.addEventListener('click', () => {
+      currentLeague = key;
+      renderLeagueTabs();
+      renderTeams();
+    });
+    tabs.appendChild(btn);
+  });
+}
+
+function renderTeams(){
+  const grid = $('teamsGrid');
+  grid.innerHTML = '';
+  const teams = TEAMS.filter(t => t.league === currentLeague);
+  $('teamCount').textContent = TEAMS.length + ' تیم';
+  
+  teams.forEach(team => {
+    const card = document.createElement('div');
+    card.className = 'team-card' + (selectedTeamId === team.id ? ' selected' : '');
+    card.innerHTML = `
+      <div class="team-badge" style="background:${team.color};color:${getContrast(team.color)}">${team.abbr}</div>
+      <div class="team-name">${team.name}</div>
+      <div class="team-city">${team.city}</div>
+    `;
+    card.addEventListener('click', () => selectTeam(team));
+    grid.appendChild(card);
+  });
+}
+
+function selectTeam(team){
+  sfxClick();
+  selectedTeamId = team.id;
+  playerTeam = team;
+  store.set('lastTeam', team.id);
+  $('selectedTeamName').textContent = team.name;
+  $('selectedTeamLeague').textContent = LEAGUES[team.league].name;
+  $('btnContinue').disabled = false;
+  renderTeams();
+}
+
+$('btnContinue').addEventListener('click', () => {
+  if(!playerTeam) return;
+  sfxClick();
+  let pool = TEAMS.filter(t => t.id !== playerTeam.id);
+  cpuTeam = rand(pool);
+  renderVS();
+  showScreen('vsScreen');
+});
+
+function renderVS(){
+  $('vsTeamA').innerHTML = `
+    <div class="team-badge" style="background:${playerTeam.color};color:${getContrast(playerTeam.color)}">${playerTeam.abbr}</div>
+    <div class="team-name">${playerTeam.name}</div>
+  `;
+  $('vsTeamB').innerHTML = `
+    <div class="team-badge" style="background:${cpuTeam.color};color:${getContrast(cpuTeam.color)}">${cpuTeam.abbr}</div>
+    <div class="team-name">${cpuTeam.name}</div>
+  `;
+}
+
+$('btnStartMatch').addEventListener('click', () => {
+  sfxClick();
+  showScreen('gameplay');
+  startMatch();
+});
+
+// ============ تنظیمات ============
+function renderSettings(){
+  ['optTime', 'optDiff', 'optSound', 'optCeleb'].forEach(id => {
+    const el = $(id);
+    el.querySelectorAll('.opt-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.val == (
+        id === 'optTime' ? settings.time :
+        id === 'optDiff' ? settings.difficulty :
+        id === 'optSound' ? settings.sound :
+        settings.celebration
+      ));
+    });
+  });
+}
+
+['optTime','optDiff','optSound','optCeleb'].forEach(id => {
+  $(id).addEventListener('click', e => {
+    const btn = e.target.closest('.opt-btn');
+    if(!btn) return;
+    sfxClick();
+    const val = btn.dataset.val;
+    if(id === 'optTime'){ settings.time = +val; store.set('time', settings.time); }
+    else if(id === 'optDiff'){ settings.difficulty = val; store.set('difficulty', settings.difficulty); }
+    else if(id === 'optSound'){ settings.sound = val; store.set('sound', settings.sound); }
+    else { settings.celebration = val; store.set('celebration', settings.celebration); }
+    renderSettings();
+  });
+});
+
+$('backFromSettings').addEventListener('click', () => showScreen('mainMenu'));
+
+$('btnReset').addEventListener('click', () => {
+  store.clear();
+  showModal('پاک شد', 'ذخیره‌ها پاک شد. صفحه ری‌لود می‌شه...');
+  setTimeout(() => location.reload(), 1500);
+});
+
+// ============ تیم من ============
+const POSITIONS = [
+  {pos:'GK', x:50, y:90},
+  {pos:'LB', x:20, y:72}, {pos:'CB', x:40, y:75}, {pos:'CB', x:60, y:75}, {pos:'RB', x:80, y:72},
+  {pos:'CM', x:30, y:55}, {pos:'CM', x:50, y:52}, {pos:'CM', x:70, y:55},
+  {pos:'LW', x:25, y:30}, {pos:'ST', x:50, y:25}, {pos:'RW', x:75, y:30}
+];
+
+function renderMyTeam(){
+  $('myTeamName').textContent = playerTeam.name;
+  const display = $('formationDisplay');
+  display.innerHTML = '<div class="formation-label">4-3-3</div>';
+  
+  POSITIONS.forEach(p => {
+    const dot = document.createElement('div');
+    dot.className = 'position-dot';
+    dot.style.left = p.x + '%';
+    dot.style.top = p.y + '%';
+    dot.textContent = p.pos;
+    display.appendChild(dot);
+  });
+  
+  const list = $('playersList');
+  list.innerHTML = '';
+  const names = ['محمدی','احمدی','رضایی','کریمی','حسینی','جعفری','مرادی','صادقی','قاسمی','نوری','امینی'];
+  POSITIONS.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'player-card';
+    card.innerHTML = `
+      <div class="player-num">${i + 1}</div>
+      <div class="player-name">${names[i]}</div>
+      <div class="player-pos">${p.pos}</div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+$('backFromMyTeam').addEventListener('click', () => showScreen('mainMenu'));
+
+// ============ تورنمنت ============
+function startTournamentSetup(){
+  // ۴ تیم: تیم بازیکن + ۳ حریف تصادفی
+  const pool = TEAMS.filter(t => t.id !== playerTeam.id);
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  const opponents = shuffled.slice(0, 3);
+  
+  tournament = {
+    round: 1, // 1 = نیمه‌نهایی، 2 = فینال
+    teams: [playerTeam, ...opponents],
+    matches: [
+      { a: playerTeam, b: opponents[0], scoreA: null, scoreB: null, played: false },
+      { a: opponents[1], b: opponents[2], scoreA: null, scoreB: null, played: false },
+      { a: null, b: null, scoreA: null, scoreB: null, played: false } // فینال
+    ],
+    currentMatchIdx: 0,
+    champion: null
+  };
+  renderTournament();
+  showScreen('tournamentScreen');
+}
+
+function renderTournament(){
+  if(!tournament) return;
+  const bracket = $('tournBracket');
+  bracket.innerHTML = '';
+  
+  const semifinal1 = tournament.matches[0];
+  const semifinal2 = tournament.matches[1];
+  const final = tournament.matches[2];
+  
+  const round1 = document.createElement('div');
+  round1.className = 'tournament-round' + (tournament.round === 1 ? ' active' : ' completed');
+  round1.innerHTML = `<h4>🥅 نیمه‌نهایی</h4>`;
+  
+  [semifinal1, semifinal2].forEach(m => {
+    const div = document.createElement('div');
+    div.className = 'tournament-match';
+    const aName = m.a ? m.a.name : '؟';
+    const bName = m.b ? m.b.name : '؟';
+    const aClass = m.played && m.scoreA > m.scoreB ? ' winner' : '';
+    const bClass = m.played && m.scoreB > m.scoreA ? ' winner' : '';
+    const scoreText = m.played ? `${m.scoreA} - ${m.scoreB}` : 'vs';
+    div.innerHTML = `<span class="${aClass}">${aName}</span><span style="color:#facc15">${scoreText}</span><span class="${bClass}">${bName}</span>`;
+    round1.appendChild(div);
+  });
+  bracket.appendChild(round1);
+  
+  const round2 = document.createElement('div');
+  round2.className = 'tournament-round' + (tournament.round === 2 ? ' active' : '') + (tournament.round > 2 ? ' completed' : '');
+  round2.innerHTML = `<h4>🏆 فینال</h4>`;
+  const finalDiv = document.createElement('div');
+  finalDiv.className = 'tournament-match';
+  const fA = final.a ? final.a.name : 'در انتظار';
+  const fB = final.b ? final.b.name : 'در انتظار';
+  const fAClass = final.played && final.scoreA > final.scoreB ? ' winner' : '';
+  const fBClass = final.played && final.scoreB > final.scoreA ? ' winner' : '';
+  const fScore = final.played ? `${final.scoreA} - ${final.scoreB}` : 'vs';
+  finalDiv.innerHTML = `<span class="${fAClass}">${fA}</span><span style="color:#facc15">${fScore}</span><span class="${fBClass}">${fB}</span>`;
+  round2.appendChild(finalDiv);
+  bracket.appendChild(round2);
+  
+  $('tournStage').textContent = tournament.round === 1 ? 'نیمه‌نهایی' : tournament.round === 2 ? 'فینال' : 'پایان';
+  
+  const startBtn = $('btnTournStart');
+  if(tournament.champion){
+    startBtn.textContent = '🏆 ' + tournament.champion.name + ' قهرمان شد!';
+    startBtn.disabled = true;
+    $('tournTitle').textContent = '🏆 ' + tournament.champion.name;
+    $('tournDesc').textContent = 'قهرمان تورنمنت';
+  } else {
+    startBtn.disabled = false;
+    startBtn.textContent = 'شروع بازی بعدی';
+  }
+}
+
+$('btnTournStart').addEventListener('click', () => {
+  sfxClick();
+  if(!tournament || tournament.champion) return;
+  
+  let match = null;
+  if(tournament.round === 1){
+    match = tournament.matches[tournament.currentMatchIdx];
+    // اگه مسابقه بازیکن بود
+    if(!match.played && (match.a === playerTeam || match.b === playerTeam)){
+      const isPlayerA = match.a === playerTeam;
+      playerTeam = match.a;
+      cpuTeam = match.b;
+      tournament.currentMatchIsPlayer = true;
+      tournament.currentMatchIsA = isPlayerA;
+    } else if(!match.played){
+      // شبیه‌سازی بازی بین دو حریف
+      simulateMatch(match);
+      tournament.currentMatchIdx++;
+      if(tournament.currentMatchIdx >= 2){
+        // هر دو نیمه‌نهایی بازی شد؟ نه، بازیکن هنوز باید بازی کنه
+        // بذار بازیکن بازی کنه
+      }
+      renderTournament();
+      // بررسی: آیا همه نیمه‌نهایی‌ها بازی شدن؟
+      if(tournament.matches[0].played && tournament.matches[1].played){
+        setupFinal();
+      }
+      return;
+    }
+  } else if(tournament.round === 2){
+    match = tournament.matches[2];
+    if(match.a === playerTeam){
+      cpuTeam = match.b;
+    } else {
+      cpuTeam = match.a;
+    }
+    playerTeam = match.a === playerTeam ? match.a : (match.b === playerTeam ? match.b : playerTeam);
+    tournament.currentMatchIsPlayer = true;
+  }
+  
+  if(!match) return;
+  
+  tournament.currentMatch = match;
+  renderVS();
+  showScreen('vsScreen');
+  $('vsInfo').textContent = tournament.round === 2 ? '🏆 فینال' : '🥅 نیمه‌نهایی';
+});
+
+function simulateMatch(match){
+  // شبیه‌سازی ساده
+  match.scoreA = Math.floor(Math.random() * 3);
+  match.scoreB = Math.floor(Math.random() * 3);
+  while(match.scoreA === match.scoreB){
+    match.scoreA = Math.floor(Math.random() * 3);
+    match.scoreB = Math.floor(Math.random() * 3);
+  }
+  match.played = true;
+}
+
+function setupFinal(){
+  const m1 = tournament.matches[0];
+  const m2 = tournament.matches[1];
+  const winner1 = m1.scoreA > m1.scoreB ? m1.a : m1.b;
+  const winner2 = m2.scoreA > m2.scoreB ? m2.a : m2.b;
+  tournament.matches[2].a = winner1;
+  tournament.matches[2].b = winner2;
+  tournament.round = 2;
+}
+
+$('backFromTournament').addEventListener('click', () => showScreen('mainMenu'));
+
+// ============ گیم‌پلی ============
+const canvas = $('gameCanvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+function resizeCanvas(){
+  W = canvas.width = canvas.clientWidth * Math.min(devicePixelRatio, 2);
+  H = canvas.height = canvas.clientHeight * Math.min(devicePixelRatio, 2);
+}
+window.addEventListener('resize', resizeCanvas);
+
+const FIELD_W = 100, FIELD_H = 60, GOAL_W = 18;
+
+let game = null;
+let gameInterval = null;
+let animationFrame = null;
+let lastTime = 0;
+
+function startMatch(){
+  resizeCanvas();
+  gameStats = { possession: 50, shotsA: 0, shotsB: 0 };
+  
+  const difficulty = {
+    easy: { cpuSpeed: 0.15, cpuShoot: 0.01 },
+    normal: { cpuSpeed: 0.22, cpuShoot: 0.02 },
+    hard: { cpuSpeed: 0.3, cpuShoot: 0.04 }
+  }[settings.difficulty];
+  
+  game = {
+    running: true,
+    time: settings.time,
+    maxTime: settings.time,
+    scoreA: 0, scoreB: 0,
+    ball: { x: FIELD_W/2, y: FIELD_H/2, vx: 0, vy: 0 },
+    player: { x: FIELD_W/2, y: FIELD_H * 0.75, r: 1.6 },
+    cpu: { x: FIELD_W/2, y: FIELD_H * 0.25, r: 1.6 },
+    walkTime: 0, cpuWalkTime: 0,
+    celebrating: false, celebTime: 0, celebType: '',
+    joyX: 0, joyY: 0, sprinting: false,
+    lastPass: 0, lastShoot: 0,
+    cpuSpeed: difficulty.cpuSpeed,
+    cpuShoot: difficulty.cpuShoot
+  };
+  
+  updateHUD();
+  $('gameTimer').textContent = '⏱ ' + toFa(settings.time) + "'";
+  sfxWhistle();
+  
+  gameInterval = setInterval(() => {
+    if(!game || !game.running) return;
+    game.time--;
+    $('gameTimer').text
