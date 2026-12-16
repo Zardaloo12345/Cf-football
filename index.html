@@ -157,6 +157,49 @@
     .team-badge{width:44px;height:44px;font-size:14px}
     .team-name{font-size:10px}
   }
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap');
+
+  /* فونت وزیرمتن و داشبورد الهام‌گرفته از تصویر اول */
+  *{font-family:'Vazirmatn',Tahoma,sans-serif!important}
+  html,body,button{font-family:'Vazirmatn',Tahoma,sans-serif!important}
+  #mainMenu{display:none;align-items:stretch;justify-content:flex-start;gap:0;padding:0;text-align:center;direction:rtl;background:
+    radial-gradient(ellipse at 50% 34%,rgba(0,170,255,.28),transparent 42%),
+    linear-gradient(180deg,#061b3b 0%,#062d59 48%,#031329 100%);overflow:hidden}
+  #mainMenu.active{display:flex}
+  #mainMenu:before{inset:0;background:
+    linear-gradient(110deg,transparent 8%,rgba(31,205,255,.18) 9%,transparent 11%,transparent 88%,rgba(31,205,255,.16) 90%,transparent 92%),
+    repeating-linear-gradient(90deg,transparent 0 42px,rgba(69,205,255,.035) 43px 44px);animation:none}
+  .dash-top{height:48px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:linear-gradient(90deg,#0789ce,#0063a8);border-bottom:2px solid #21caff;box-shadow:0 3px 18px #00aaff55;z-index:2}
+  .dash-brand{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:800;letter-spacing:.5px}
+  .dash-mark{font-size:22px}
+  .dash-wallet{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:700}
+  .dash-wallet span{background:#ffffff20;border:1px solid #ffffff25;border-radius:20px;padding:5px 8px;white-space:nowrap}
+  .dash-content{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:13px;width:100%;max-width:560px;margin:auto;padding:16px 14px 10px}
+  .dash-match-label{align-self:center;background:#061b36;border:1px solid #20dfff;border-radius:5px;padding:5px 18px;color:#f5dc57;font-size:12px;font-weight:800;box-shadow:0 0 12px #00cfff55}
+  .dash-match{display:flex;align-items:center;justify-content:space-around;gap:8px;padding:9px 5px 4px}
+  .dash-club{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;font-size:13px;text-shadow:0 2px 5px #000}
+  .dash-club small{font-size:10px;color:#c6eaff}
+  .dash-crest{width:55px;height:65px;display:grid;place-items:center;clip-path:polygon(5% 0,95% 0,90% 72%,50% 100%,10% 72%);font-size:23px;font-weight:900;color:#fff;text-shadow:0 2px 4px #000;border:0;filter:drop-shadow(0 0 9px #00cfff99)}
+  .crest-home{background:linear-gradient(145deg,#16b8ff,#0752a2 60%,#092a61)}
+  .crest-away{background:linear-gradient(145deg,#ff4545,#b80d24 60%,#51051a)}
+  .dash-versus{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .dash-versus strong{font-size:31px;line-height:1;color:#ffb82e;text-shadow:0 0 12px #ff8a00}
+  .dash-versus small{font-size:10px;color:#b9eaff}
+  .dash-manager{display:flex;align-items:center;justify-content:center;gap:8px;font-size:10px;color:#e3f7ff}
+  .manager-avatar{font-size:25px}
+  .dash-live{color:#7dffc2}
+  .dash-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}
+  .dash-tile{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px 4px;color:#fff;background:linear-gradient(145deg,rgba(6,89,139,.95),rgba(2,34,72,.98));border:2px solid #15dfff;border-radius:9px;box-shadow:0 0 10px #00d9ff55,inset 0 0 12px #00bfff20;cursor:pointer}
+  .dash-tile:active,.dash-play:active{transform:scale(.97)}
+  .tile-icon{font-size:22px;line-height:1.2}
+  .tile-title{font-size:11px;font-weight:800}
+  .dash-tile small{font-size:9px;color:#b9d9ed}
+  .dash-play{width:100%;padding:13px;border:1px solid #70eaff;border-radius:9px;background:linear-gradient(90deg,#078acb,#0758a0);box-shadow:0 0 16px #00cfff55;color:#fff;font-size:14px;font-weight:900;cursor:pointer}
+  .dash-play span{margin-left:7px}
+  .dash-bottom{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;background:rgba(0,12,35,.72);border:1px solid #1b9cc9;border-radius:7px;color:#d4efff;font-size:10px}
+  .dash-version{z-index:1;text-align:center;color:#75a8c9;font-size:9px;padding:5px 0 8px}
+  @media(max-height:650px){.dash-content{gap:8px;padding-top:8px}.dash-crest{width:44px;height:52px}.dash-tile{min-height:70px}.dash-version{padding:2px}}
+
 </style>
 </head>
 <body>
@@ -164,15 +207,29 @@
 <div id="loading"><div class="spinner"></div><p>FC Mobile Pro...</p></div>
 
 <div id="app">
-  <!-- منو -->
+  <!-- منوی اصلی با الهام از تصویر مرجع -->
   <div class="screen active" id="mainMenu">
-    <div class="logo">FC MOBILE</div>
-    <div class="tagline">PRO EDITION</div>
-    <button class="menu-btn" id="btnQuickMatch"><span class="icon">⚽</span> بازی سریع</button>
-    <button class="menu-btn" id="btnTournament"><span class="icon">🏆</span> تورنمنت</button>
-    <button class="menu-btn" id="btnMyTeam"><span class="icon">👥</span> تیم من</button>
-    <button class="menu-btn" id="btnSettings"><span class="icon">⚙️</span> تنظیمات</button>
-    <div style="position:absolute;bottom:10px;font-size:10px;color:#475569">v2.0 • ۱۰۶ تیم • ۸ شادی گل</div>
+    <div class="dash-top">
+      <div class="dash-brand"><span class="dash-mark">⚽</span><span>FC <b>MOBILE</b></span></div>
+      <div class="dash-wallet"><span>🪙 ۱۲.۶M</span><span>🛡️ ۸۶</span><span>🔔</span></div>
+    </div>
+    <div class="dash-content">
+      <div class="dash-match-label">MATCHDAY 18</div>
+      <div class="dash-match">
+        <div class="dash-club"><div class="dash-crest crest-home">FC</div><b>تیم شما</b><small>قدرت 86</small></div>
+        <div class="dash-versus"><strong>VS</strong><small>16m 16s</small></div>
+        <div class="dash-club"><div class="dash-crest crest-away">A</div><b>آرسنال</b><small>قدرت 108</small></div>
+      </div>
+      <div class="dash-manager"><span class="manager-avatar">👨🏻</span><span>داور مسابقه</span><span class="dash-live">● آماده بازی</span></div>
+      <div class="dash-actions">
+        <button class="dash-tile" id="btnMyTeam"><span class="tile-icon">📋</span><span class="tile-title">ترکیب تیم</span><small>آرایش و بازیکنان</small></button>
+        <button class="dash-tile" id="btnSettings"><span class="tile-icon">🏋️</span><span class="tile-title">تمرین</span><small>تنظیمات و آمادگی</small></button>
+        <button class="dash-tile" id="btnTournament"><span class="tile-icon">🔁</span><span class="tile-title">نقل‌وانتقالات</span><small>تقویت تیم</small></button>
+      </div>
+      <button class="dash-play" id="btnQuickMatch"><span>⚽</span> شروع مسابقه</button>
+      <div class="dash-bottom"><span>🏆 لیگ قهرمانان</span><span>رتبه ۳</span><span>۱۰۶ تیم</span></div>
+    </div>
+    <div class="dash-version">FC MOBILE PRO • v2.1</div>
   </div>
 
   <!-- انتخاب تیم -->
